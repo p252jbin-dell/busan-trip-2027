@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="terracotta">
+  <title>釜山冬日五日行旅手帖｜2027/1/27–1/31</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Terracotta style) */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-paper-card: #fcf8f2;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --primary-border: #c98a6b;
+      --tertiary-border: #b5d6c9;
+      --button-border: #c4b29e;
+      --warning-border: #d9b87c;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+      --error-container: #fae6e6;
+
+      /* Semantic tokens */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --warning-container: #f8eed9;
+      --focus: #b84a24;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts (Non-Latin Chinese first, then Terracotta display/sans) */
+      --font-headline: 'Noto Serif TC', 'Cormorant Garamond', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.07);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, #d8c3b0, #b5893e, #d8c3b0);
+      --map-grid-line: rgb(158 138 120 / 0.14);
+      --map-halo-fill: rgb(29 99 86 / 0.07);
+      --map-halo-stroke: rgb(29 99 86 / 0.25);
+
+      /* Type scale (Dashboard / Data Explorer + Terracotta headline boost) */
+      --display-size: clamp(2rem, 1.45rem + 2.2vw, 3.1rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.75vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero header */
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+    }
+    .kicker-meta {
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .hero-lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    }
+
+    /* Brass diamond divider */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block: var(--space-xs);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Riad arch KPI cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .arch-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+    }
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.08em;
+    }
+    .arch-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 1.35rem + 1vw, 2.25rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .arch-card.is-featured .arch-value {
+      color: var(--on-primary-container);
+    }
+    .arch-caption {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Section Headers & Panels */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: 0.1em;
+      margin-bottom: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .section-desc {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 0.9375rem;
+    }
+
+    /* Controls & Badges */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .pill-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--button-border);
+      background: var(--surface-paper-card);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-container);
+    }
+    .pill-btn[aria-pressed="true"],
+    .pill-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .pill-btn.is-rain-active {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    .badge-emerald {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .badge-terracotta {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary-border);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .badge-warning {
+      background: var(--warning-container);
+      color: var(--secondary);
+      border: 1px solid var(--warning-border);
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* Rain Alert Banner */
+    .rain-banner {
+      background: var(--tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-tertiary-container);
+      display: none;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .rain-banner.is-visible {
+      display: flex;
+    }
+    .rain-banner strong {
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Explorer Asymmetric Split */
+    .explorer-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .timeline-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .day-group {
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .day-group-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--warm-hairline);
+    }
+    .day-group-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .timeline-item.is-highlighted {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+      box-shadow: var(--soft-shadow);
+    }
+    .timeline-item.is-rain-affected {
+      border-left-color: var(--tertiary);
+      background: var(--tertiary-container);
+    }
+    .timeline-time {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .timeline-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .timeline-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .timeline-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+      font-size: 1rem;
+    }
+    .timeline-meta {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .timeline-transit {
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+    .locate-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--button-border);
+      background: var(--surface-paper-card);
+      color: var(--on-surface);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .locate-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Map Card (Pattern 8 Paper-Grid Schematic) */
+    .map-panel {
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .map-header h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+    }
+    #busan-map {
+      width: 100%;
+      min-height: 460px;
+      height: 460px;
+      border-radius: var(--rounded);
+      border: var(--warm-hairline);
+      background-color: var(--background);
+      background-image:
+        linear-gradient(var(--map-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--map-grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .leaflet-container {
+      background-color: var(--background);
+      font-family: var(--font-body);
+    }
+    .map-zone-label {
+      background: transparent;
+      border: none;
+      color: var(--tertiary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px var(--background);
+      pointer-events: none;
+    }
+    .map-stop-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 2px solid var(--surface-paper-card);
+      border-radius: var(--rounded-full);
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      box-shadow: var(--soft-shadow);
+    }
+    .map-stop-badge.is-hub {
+      background: var(--tertiary);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .map-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .dot-swatch.primary { background: var(--data-1); }
+    .dot-swatch.tertiary { background: var(--data-2); }
+    .dot-swatch.brass { background: var(--data-3); }
+
+    /* Pass & Budget Section */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .panel-card {
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 280px;
+      height: 290px;
+      width: 100%;
+    }
+    .pass-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .strip-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .strip-stat .lbl {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .strip-stat .val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .strip-stat .val.is-save {
+      color: var(--tertiary);
+    }
+
+    /* Rate Converter Inputs */
+    .rate-control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .text-input, .select-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-paper-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .budget-table th {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--outline);
+    }
+    .budget-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--warm-hairline);
+      vertical-align: top;
+    }
+    .budget-table td.num, .budget-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .budget-table tr.total-row td {
+      font-weight: 700;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Dining Directory */
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .dining-card {
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .dining-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .dining-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .dining-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .dining-kr {
+      font-size: 0.875rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .dining-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .dining-info li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .dining-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+    .copy-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--button-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-btn:hover {
+      background: var(--surface-container);
+    }
+    .copy-btn.is-copied {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary-border);
+    }
+
+    /* Checklist & Persistence */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .checklist-card {
+      background: var(--surface-paper-card);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .checklist-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--warm-hairline);
+    }
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .check-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item label:hover {
+      background: var(--surface-container-low);
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item.is-done span {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+    .progress-bar-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn-primary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--button-border);
+      background: transparent;
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-secondary.is-armed {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .empty-state {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--warm-hairline);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .status-toast {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .explorer-split,
+      .budget-grid,
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+      #busan-map {
+        min-height: 380px;
+        height: 380px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .timeline-item {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .pass-summary-strip,
+      .rate-control {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="kicker-row">
+        <span>釜山行程規劃 V2 · 實戰總覽儀表板</span>
+        <span class="kicker-meta">
+          <i data-lucide="calendar" width="14" height="14" aria-hidden="true"></i>
+          2027/1/27（三）– 1/31（日） · 3 人同行 · 南浦 NewCZ
+        </span>
+      </div>
+      <h1 class="hero-title">釜山冬日五日：<em>南浦駐足</em>、海岸列車與湯飯路線</h1>
+      <p class="hero-lede">
+        以地鐵、輕軌與公車為主幹（計程車僅作下雨、疲累或趕時間備案），串聯甘川文化村、松島海上纜車、海雲台天空膠囊、Spa Land 與廣安里無人機秀的五日行動中控台。
+      </p>
+      <div class="ornament-rule" aria-hidden="true">◆ BUSAN WINTER ITINERARY · 2027 ◆</div>
+
+      <!-- 4 Riad Arch KPI Cards -->
+      <section class="kpi-grid" aria-label="行程關鍵指標">
+        <article class="arch-card">
+          <span class="arch-label">住宿與交通骨幹</span>
+          <div class="arch-value">南浦 NewCZ</div>
+          <span class="arch-caption">札嘎其 10 號出口 · 大眾運輸優先</span>
+        </article>
+
+        <article class="arch-card is-featured">
+          <span class="arch-label">BIG 3 實體卡總價值</span>
+          <div class="arch-value">₩66,000</div>
+          <span class="arch-caption">實付 ₩45,000／人 · 現省 ₩21,000</span>
+        </article>
+
+        <article class="arch-card">
+          <span class="arch-label">三人共用現金池</span>
+          <div class="arch-value">₩300,000</div>
+          <span class="arch-caption">機場各儲值 ₩20,000 · 刷卡選韓元</span>
+        </article>
+
+        <article class="arch-card">
+          <span class="arch-label">天空膠囊已訂時段</span>
+          <div class="arch-value">1/29 10:00</div>
+          <span class="arch-caption">尾浦 → 青沙浦 · 3 人一台 ₩55,000</span>
+        </article>
+      </section>
+    </header>
+
+    <!-- Section 1: Interactive Day Explorer & Busan Schematic Map -->
+    <section class="section-block" aria-labelledby="sec-route-title">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SECTION 01 · 每日動線與空間定位</div>
+          <h2 class="section-title" id="sec-route-title">分日行程時間軸與<em>釜山幾何路線圖</em></h2>
+          <p class="section-desc">點選日期切換每日動線與轉乘細節，或開啟「雨天備案模擬」檢視甘川／松島／白淺灘的室內替換方案。</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="pill-group" role="group" aria-label="篩選行程天數">
+          <button type="button" class="pill-btn is-active" data-day="all" aria-pressed="true" onclick="selectDay('all')">全部 5 日</button>
+          <button type="button" class="pill-btn" data-day="1" aria-pressed="false" onclick="selectDay('1')">1/27 抵達</button>
+          <button type="button" class="pill-btn" data-day="2" aria-pressed="false" onclick="selectDay('2')">1/28 甘川・松島</button>
+          <button type="button" class="pill-btn" data-day="3" aria-pressed="false" onclick="selectDay('3')">1/29 海雲台・龍宮寺</button>
+          <button type="button" class="pill-btn" data-day="4" aria-pressed="false" onclick="selectDay('4')">1/30 白淺灘・廣安里</button>
+          <button type="button" class="pill-btn" data-day="5" aria-pressed="false" onclick="selectDay('5')">1/31 回程</button>
+        </div>
+
+        <div class="pill-group">
+          <button type="button" class="pill-btn" id="rain-toggle-btn" aria-pressed="false" onclick="toggleRainMode()">
+            <i data-lucide="cloud-rain" width="16" height="16" aria-hidden="true"></i>
+            <span id="rain-toggle-label">雨天備案模擬：關閉</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rain-banner" id="rain-banner" role="status">
+        <i data-lucide="umbrella" width="22" height="22" aria-hidden="true"></i>
+        <div>
+          <strong>已啟用雨天備案視角（預計 1/20 晚間依天氣預報最終調整順序）</strong>
+          <span>戶外山坡與海岸段（甘川文化村、松島海上纜車、白淺灘文化村）可依現場雨勢對調或替換為：<strong>Spa Land、ARTE MUSEUM、西面地下街或樂天百貨</strong>；若遇疲累或下雨，計程車（如機場至南浦約 ₩20,000–25,000）隨時作為備案啟用。</span>
+        </div>
+      </div>
+
+      <div class="explorer-split">
+        <div class="timeline-column" id="timeline-container"></div>
+
+        <aside class="map-panel" aria-label="釜山行程幾何路線圖">
+          <div class="map-header">
+            <h3>釜山大眾運輸幾何座標圖</h3>
+            <button type="button" class="locate-btn" onclick="resetMapView()">
+              <i data-lucide="maximize-2" width="14" height="14" aria-hidden="true"></i>
+              顯示全線範圍
+            </button>
+          </div>
+          <div id="busan-map" role="region" aria-label="釜山站點與交通連線圖"></div>
+          <div class="map-legend">
+            <div class="map-legend-items">
+              <span class="legend-dot"><span class="dot-swatch primary"></span> 行程主線與景點</span>
+              <span class="legend-dot"><span class="dot-swatch tertiary"></span> 核心轉乘樞紐（西面・南浦・機場）</span>
+              <span class="legend-dot"><span class="dot-swatch brass"></span> 東海岸段（膠囊・海岸列車）</span>
+            </div>
+            <span>真實經緯度比例示意（非街道圖）</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 2: Big 3 Pass & Budget Calculator -->
+    <section class="section-block" aria-labelledby="sec-budget-title">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SECTION 02 · 票券效益與費用試算</div>
+          <h2 class="section-title" id="sec-budget-title">Big 3 實體卡<em>超值拆解</em>與三人預算配置</h2>
+          <p class="section-desc">Big 3 實體卡（兼 Cashbee 交通卡）每人購卡 ₩45,000，涵蓋 A 組 1 項與 B 組 2 項共 ₩66,000 價值；天空膠囊不包含在內，已另行於官網預訂 ₩55,000／台。</p>
+        </div>
+      </div>
+
+      <div class="budget-grid">
+        <!-- Chart Panel -->
+        <article class="panel-card">
+          <h3>Big 3 購卡成本 vs. 單買原價拆解（每人韓元）</h3>
+          <div class="pass-summary-strip">
+            <div class="strip-stat">
+              <span class="lbl">Big 3 購卡價</span>
+              <span class="val">₩45,000</span>
+            </div>
+            <div class="strip-stat">
+              <span class="lbl">三項總原價</span>
+              <span class="val">₩66,000</span>
+            </div>
+            <div class="strip-stat">
+              <span class="lbl">每人淨省</span>
+              <span class="val is-save">+₩21,000</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="pass-chart" aria-label="Big 3 實體卡與單買票價比較圖"></canvas>
+          </div>
+          <p class="timeline-meta">
+            <strong>使用分工：</strong>1/28 下午使用 B 組「松島纜車水晶車廂（₩24,000）」、1/29 下午青沙浦櫃檯換「海岸列車全站票（₩16,000）」、1/30 下午使用 A 組「Spa Land（₩26,000）」。3 人合計共省下 ₩63,000。
+          </p>
+        </article>
+
+        <!-- Cost Breakdown & Exchange Rate Calculator -->
+        <article class="panel-card">
+          <h3>已確定票券、交通儲值與現金預算換算</h3>
+
+          <div class="rate-control">
+            <div class="field-group">
+              <label class="field-label" for="rate-slider">自訂參考匯率換算（滑動調整 1 台幣 ＝ ? 韓元）</label>
+              <input type="range" id="rate-slider" class="range-input" min="35" max="50" step="0.5" value="42" oninput="syncRateFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rate-input">匯率數值</label>
+              <input type="number" id="rate-input" class="text-input" min="30" max="60" step="0.5" value="42" oninput="syncRateFromInput(this.value)">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>項目與備註</th>
+                  <th class="num">每人（KRW）</th>
+                  <th class="num">3 人合計（KRW）</th>
+                  <th class="num">約合台幣（TWD）</th>
+                </tr>
+              </thead>
+              <tbody id="budget-tbody"></tbody>
+            </table>
+          </div>
+          <p class="timeline-meta">
+            提醒：大額消費刷卡請選擇「以韓元（KRW）結帳」避免動態貨幣轉換匯差；機場至南浦輕軌＋地鐵單程每人 ₩1,800（來回共 ₩3,600／人）。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Dining & Dessert Directory -->
+    <section class="section-block" aria-labelledby="sec-dining-title">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SECTION 03 · 餐飲、湯飯與甜點名錄</div>
+          <h2 class="section-title" id="sec-dining-title">韓文地址、營業時間與<em>避雷提醒</em>速查</h2>
+          <p class="section-desc">完整收錄行程內所有早餐、湯飯、鹽烤肉與市場點心資訊，可直接依區域、餐別篩選或一鍵複製韓文地址貼入 Naver Map。</p>
+        </div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="dining-search">關鍵字搜尋（店名、韓文、菜色或街區）</label>
+          <input type="search" id="dining-search" class="text-input" placeholder="例如：湯飯、味贊王、부평、24小時" oninput="filterDining()">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dining-area">區域篩選</label>
+          <select id="dining-area" class="select-input" onchange="filterDining()">
+            <option value="all">全部區域（10 處）</option>
+            <option value="nampo">南浦・札嘎其・富平</option>
+            <option value="yeongdo">影島</option>
+            <option value="seomyeon">西面</option>
+            <option value="gwangalli">廣安里</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dining-type">餐別與性質</label>
+          <select id="dining-type" class="select-input" onchange="filterDining()">
+            <option value="all">全部分類</option>
+            <option value="breakfast">早餐推薦</option>
+            <option value="meal">正餐（一隻雞／烤肉／湯飯）</option>
+            <option value="snack">點心・市場小吃</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-grid" id="dining-grid"></div>
+    </section>
+
+    <!-- Section 4: Persistent Pre-Trip & On-Site Checklist -->
+    <section class="section-block" aria-labelledby="sec-check-title">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">SECTION 04 · 行動檢核與進度保存</div>
+          <h2 class="section-title" id="sec-check-title">出發前至退房<em>關鍵執行清單</em></h2>
+          <p class="section-desc">勾選項目將自動保存於您的筆記工作區，下次開啟仍會保留進度。</p>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div>
+          <strong id="check-progress-text">已完成 0 / 12 項任務</strong>
+          <div class="status-toast" id="save-status">尚未變更</div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="check-progress-fill"></div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" onclick="exportItineraryText()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            匯出行程摘要 (.txt)
+          </button>
+          <button type="button" class="btn-secondary" id="reset-check-btn" onclick="resetChecklist(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            重設勾選進度
+          </button>
+        </div>
+      </div>
+
+      <div class="checklist-grid" id="checklist-container"></div>
+    </section>
+
+    <footer class="page-footer">
+      <span>資料來源：釜山行程規劃 v2（2027/1/27–1/31，3 人同行，住宿南浦 NewCZ）</span>
+      <span>最後更新基準：2026 年 12 月 30 日</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. Source-Grounded Trip Data (all strings in backtick literals)
+    // =========================================================================
+    const TRIP_STOPS = {
+      airport: {
+        id: `airport`,
+        name: `金海國際機場`,
+        lat: 35.1795,
+        lng: 128.9382,
+        zone: `機場輕軌起點`,
+        isHub: true,
+        note: `1/27 18:25 抵達、約 19:10 出關；領 Big 3 卡並於超商儲值 ₩20,000／人。1/31 12:00 BX585 起飛。`
+      },
+      sasang: {
+        id: `sasang`,
+        name: `沙上轉乘站`,
+        lat: 35.1622,
+        lng: 128.9845,
+        zone: `輕軌 ⇄ 地鐵 2 號線`,
+        isHub: true,
+        note: `機場輕軌與釜山地鐵 2 號線交會點，往返金海機場必經轉乘站。`
+      },
+      seomyeon: {
+        id: `seomyeon`,
+        name: `西面站・松亭三代湯飯`,
+        lat: 35.1578,
+        lng: 129.0592,
+        zone: `1 號線 ⇄ 2 號線樞紐`,
+        isHub: true,
+        note: `1 號線與 2 號線大轉乘樞紐；1/30 午餐松亭三代湯飯（1 號出口步行約 3 分）；雨天備案可逛西面或樂天百貨。`
+      },
+      nampo: {
+        id: `nampo`,
+        name: `南浦 NewCZ・札嘎其・富平區`,
+        lat: 35.0972,
+        lng: 129.0265,
+        zone: `住宿基地（1 號線）`,
+        isHub: true,
+        note: `札嘎其 10 號出口；周邊涵蓋 BIFF 廣場、光復路、EGG DROP、密陽血腸湯飯、味贊王、Mil Got、烤肉的男子與南浦雪濃湯。`
+      },
+      gamcheon: {
+        id: `gamcheon`,
+        name: `甘川文化村`,
+        lat: 35.0975,
+        lng: 129.0106,
+        zone: `1/28 上午`,
+        isHub: false,
+        note: `札嘎其／BIFF 廣場搭公車 61 或西區 2-2 直達（約 20 分，班距 16–25 分）。冬季 09:00–17:00，坡道階梯多。`
+      },
+      yeongdo: {
+        id: `yeongdo`,
+        name: `明星一隻雞（影島）`,
+        lat: 35.0928,
+        lng: 129.0385,
+        zone: `1/28 午餐`,
+        isHub: false,
+        note: `過影島大橋、南浦站步行約 11 分；一隻雞約 ₩28,000 起，3 人點中鍋＋最後煮粥（每月第 1、3 週一公休）。`
+      },
+      songdo: {
+        id: `songdo`,
+        name: `松島海上纜車・龍宮雲橋`,
+        lat: 35.0758,
+        lng: 129.0185,
+        zone: `1/28 下午（Big 3 B 組）`,
+        isHub: false,
+        note: `南浦站 1/8 號出口搭公車 6、26、30、71 到岩南洞行政福祉中心站步行約 10 分。先走龍宮雲橋再搭水晶車廂（冬季 09:00–20:00，19:30 停售）。`
+      },
+      huinnyeoul: {
+        id: `huinnyeoul`,
+        name: `白淺灘文化村`,
+        lat: 35.0785,
+        lng: 129.0448,
+        zone: `1/30 上午`,
+        isHub: false,
+        note: `南浦搭公車 6/7/9/71/82/85/508 約 15 分；海岸步道部分封閉，依現場指標行走。`
+      },
+      centum: {
+        id: `centum`,
+        name: `Centum City・Spa Land`,
+        lat: 35.1689,
+        lng: 129.1297,
+        zone: `1/30 下午（Big 3 A 組）`,
+        isHub: false,
+        note: `2 號線 Centum City 站；Big 3 A 組免費入場（原價 ₩26,000），一次最長 4 小時，冬季 08:00–23:00（22:00 最後入場）。`
+      },
+      gwangalli: {
+        id: `gwangalli`,
+        name: `廣安里無人機秀・水邊最高`,
+        lat: 35.1532,
+        lng: 129.1186,
+        zone: `1/30 晚上`,
+        isHub: false,
+        note: `廣安站步行約 10 分到沙灘；冬季週六 19:00／21:00 無人機秀（視天候）；晚餐水邊最高豬肉湯飯廣安店（24 小時）。`
+      },
+      mipo: {
+        id: `mipo`,
+        name: `尾浦・海雲台海水浴場`,
+        lat: 35.1588,
+        lng: 129.1704,
+        zone: `1/29 上午・傍晚`,
+        isHub: false,
+        note: `中洞站 7 號出口步行約 12 分至尾浦；10:00–10:30 搭天空膠囊出發；傍晚回海雲台看日落（約 17:47）。`
+      },
+      cheongsapo: {
+        id: `cheongsapo`,
+        name: `青沙浦燈塔與海岸`,
+        lat: 35.1612,
+        lng: 129.1915,
+        zone: `1/29 中午（Big 3 B 組）`,
+        isHub: false,
+        note: `天空膠囊終點站；午餐與燈塔散步後，於櫃檯憑 Big 3 Pass 換海岸列車當日免費乘車票往松亭。`
+      },
+      yonggungsa: {
+        id: `yonggungsa`,
+        name: `松亭・海東龍宮寺`,
+        lat: 35.1884,
+        lng: 129.2233,
+        zone: `1/29 下午`,
+        isHub: false,
+        note: `海岸列車至松亭站後，轉公車 181／100 到龍宮寺站再步行 10–15 分；預留 60–75 分移動，停留約 1.5 小時。`
+      }
+    };
+
+    const ITINERARY_DAYS = [
+      {
+        day: `1`,
+        dateLabel: `1/27（三）`,
+        title: `Day 1 · 抵達金海機場・領卡儲值・入住南浦`,
+        routeStops: [`airport`, `sasang`, `seomyeon`, `nampo`],
+        badge: `抵達日`,
+        items: [
+          {
+            time: `15:00 – 19:10`,
+            title: `高雄起飛 → 抵達金海機場並出關`,
+            stopId: `airport`,
+            desc: `15:00 高雄起飛、18:25 抵達金海機場，預估約 19:10 完成出關手續。`,
+            transit: `帶護照依憑證前往 WiFi Dosirak 櫃檯或 1 樓 4 號門旁自助機領取 Big 3 實體卡 3 張，掃卡背 QR Code，再到便利商店各儲值約 ₩20,000 現金。`,
+            rainNote: ``
+          },
+          {
+            time: `19:15 – 20:00`,
+            title: `金海機場進市區 → 札嘎其站`,
+            stopId: `sasang`,
+            desc: `以機場輕軌轉乘釜山地鐵兩段直達飯店區，票價每人 ₩1,800，全程約 55–65 分鐘。`,
+            transit: `機場輕軌 → 沙上轉 2 號線 → 西面轉 1 號線 → 札嘎其 10 號出口（備案：計程車約 ₩20,000–25,000）。`,
+            rainNote: `若遇大雨或行李繁重，直接啟用計程車備案（約 ₩20,000–25,000）直達南浦 NewCZ。`
+          },
+          {
+            time: `20:00 – 晚間`,
+            title: `入住南浦 NewCZ・BIFF 廣場／光復路晚餐`,
+            stopId: `nampo`,
+            desc: `約 20:00 辦理入住，隨後於飯店周邊 BIFF 廣場與光復路彈性覓食休息。`,
+            transit: `步行範圍內；大額消費刷卡記得選擇「韓元結帳」。`,
+            rainNote: ``
+          }
+        ]
+      },
+      {
+        day: `2`,
+        dateLabel: `1/28（四）`,
+        title: `Day 2 · 甘川文化村・影島一隻雞・松島纜車・富平夜市`,
+        routeStops: [`nampo`, `gamcheon`, `yeongdo`, `songdo`, `nampo`],
+        badge: `山海文化日`,
+        items: [
+          {
+            time: `08:00 – 09:00`,
+            title: `早餐：EGG DROP 南浦洞店（或密陽血腸豬肉湯飯）`,
+            stopId: `nampo`,
+            desc: `厚蛋吐司配咖啡；若早上想喝熱湯，可改吃 24 小時營業的密陽血腸豬肉湯飯富平店（步行約 5 分）。`,
+            transit: `南浦／富平步行可達。`,
+            rainNote: ``
+          },
+          {
+            time: `09:00 – 11:30`,
+            title: `甘川文化村`,
+            stopId: `gamcheon`,
+            desc: `冬季開放 09:00–17:00，村內坡道與階梯較多，建議著好走鞋款。`,
+            transit: `札嘎其／BIFF 廣場站牌搭公車 61 或西區 2-2 直達，車程約 20 分（班距 16–25 分，出發前先查 Naver Map）。`,
+            rainNote: `雨天備案：甘川坡道濕滑且視線受限，建議改往西面、樂天百貨或對調 Spa Land／ARTE MUSEUM。`
+          },
+          {
+            time: `11:45 – 13:30`,
+            title: `午餐：明星一隻雞（명성닭한마리）`,
+            stopId: `yeongdo`,
+            desc: `一隻雞約 ₩28,000 起，3 人建議點中鍋＋最後煮粥；營業 11:00–22:30（22:00 最後點餐），注意每月第 1、3 個週一公休（1/28 為週四正常營業）。`,
+            transit: `過影島大橋、從南浦站步行約 11 分（부산 영도구 절영로 22）。`,
+            rainNote: ``
+          },
+          {
+            time: `14:00 – 17:00`,
+            title: `松島海上纜車＋龍宮雲橋（Big 3 B 組）`,
+            stopId: `songdo`,
+            desc: `先走龍宮雲橋（冬季較早關閉），再搭乘水晶車廂（Big 3 B 組涵蓋價值 ₩24,000）。冬季 09:00–20:00、19:30 停止售票。`,
+            transit: `南浦站 1／8 號出口搭公車 6、26、30、71 至岩南洞行政福祉中心站，再步行約 10 分。`,
+            rainNote: `雨天備案：強風或大雨可能影響纜車與雲橋體感，建議改往 ARTE MUSEUM 或樂天百貨室內逛街。`
+          },
+          {
+            time: `17:30 晚間`,
+            title: `晚餐：味贊王鹽烤肉富平店＋國際市場・Mil Got`,
+            stopId: `nampo`,
+            desc: `建議 17:30 前到味贊王避開排隊（平日 15:00–17:00 午休，22:00 最後點餐）。餐後逛國際市場／富平夜市，順路買 Mil Got 招牌紅豆奶油艾草糕 ₩6,000（平日至 21:00）。`,
+            transit: `味贊王位於札嘎其站 3 號出口步行約 5 分，離飯店極近。`,
+            rainNote: ``
+          }
+        ]
+      },
+      {
+        day: `3`,
+        dateLabel: `1/29（五）`,
+        title: `Day 3 · 尾浦天空膠囊・青沙浦・海東龍宮寺・海雲台日落`,
+        routeStops: [`nampo`, `seomyeon`, `mipo`, `cheongsapo`, `yonggungsa`, `mipo`, `nampo`],
+        badge: `膠囊已訂票`,
+        items: [
+          {
+            time: `08:30 – 09:45`,
+            title: `超商輕食早餐＋地鐵前往尾浦`,
+            stopId: `mipo`,
+            desc: `便利商店買飯捲與香蕉牛奶於車上吃（10:00 搭膠囊前勿吃太飽），全程移動約 60–70 分。`,
+            transit: `08:30 出發：札嘎其 1 號線 → 西面轉 2 號線 → 中洞站 7 號出口，步行約 12 分至尾浦乘車處。`,
+            rainNote: ``
+          },
+          {
+            time: `10:00 – 10:30`,
+            title: `天空膠囊列車（尾浦 → 青沙浦）`,
+            stopId: `mipo`,
+            desc: `已於 2026/12/29 官網訂妥 10:00–10:30 入場，3 人一台（₩55,000，不包含於 Big 3），車程約 30 分。`,
+            transit: `空中單軌景觀車廂直達青沙浦。`,
+            rainNote: ``
+          },
+          {
+            time: `11:00 – 13:00`,
+            title: `青沙浦午餐・燈塔與海岸散步`,
+            stopId: `cheongsapo`,
+            desc: `於青沙浦一帶享用午餐並欣賞紅白燈塔與冬季海岸風光。`,
+            transit: `步行漫遊青沙浦港灣。`,
+            rainNote: ``
+          },
+          {
+            time: `13:00 – 16:30`,
+            title: `海岸列車（Big 3 B 組）→ 海東龍宮寺`,
+            stopId: `yonggungsa`,
+            desc: `於青沙浦櫃檯用 Big 3 Pass 換海岸列車當日免費乘車票（免預約、免另外購票，每站限搭一次，價值 ₩16,000）搭至松亭，再轉公車前往龍宮寺停留約 1.5 小時。`,
+            transit: `海岸列車（青沙浦 → 松亭）→ 松亭轉公車 181／100 到龍宮寺站再步行 10–15 分。此段大眾運輸較繞，請預留 60–75 分移動。`,
+            rainNote: ``
+          },
+          {
+            time: `17:30 – 18:45`,
+            title: `回海雲台看日落（約 17:47）→ 返回南浦`,
+            stopId: `mipo`,
+            desc: `趕在 17:47 前回到海雲台海灘欣賞冬日海景日落，隨後搭地鐵返回南浦。`,
+            transit: `海雲台站 2 號線 → 西面轉 1 號線 → 札嘎其站，約 50–60 分。`,
+            rainNote: ``
+          },
+          {
+            time: `19:30 晚間`,
+            title: `晚餐：烤肉的男子 南浦店（고기굽는남자 남포점）`,
+            stopId: `nampo`,
+            desc: `提供專人代烤服務，營業 16:00–00:30（23:40 最後點餐），免去自己動手烤肉的辛勞。`,
+            transit: `札嘎其站步行約 3 分（부산 중구 광복로6번길 3-1）。`,
+            rainNote: ``
+          }
+        ]
+      },
+      {
+        day: `4`,
+        dateLabel: `1/30（六）`,
+        title: `Day 4 · 白淺灘・西面湯飯・Spa Land・廣安里無人機秀`,
+        routeStops: [`nampo`, `huinnyeoul`, `seomyeon`, `centum`, `gwangalli`, `nampo`],
+        badge: `週六無人機秀`,
+        items: [
+          {
+            time: `08:30 – 09:30`,
+            title: `早餐：南浦雪濃湯（或富平市場堅果黑糖餅）`,
+            stopId: `nampo`,
+            desc: `南浦雪濃湯 24 小時營業（雪濃湯 ₩10,000、特級 ₩12,000、餃子 ₩3,000）；若睡晚一點可吃富平市場堅果黑糖餅＋咖啡。`,
+            transit: `南浦站步行約 3 分（부산 중구 구덕로34번길 5）。`,
+            rainNote: ``
+          },
+          {
+            time: `10:00 – 12:00`,
+            title: `白淺灘文化村`,
+            stopId: `huinnyeoul`,
+            desc: `沿海岸懸崖步道散步看海；海岸步道部分路段可能封閉，請依現場指標通行。`,
+            transit: `南浦搭公車 6、7、9、71、82、85 或 508，車程約 15 分。`,
+            rainNote: `雨天備案：可縮短或改換為 ARTE MUSEUM／西面逛街，提早進入 Spa Land 避雨。`
+          },
+          {
+            time: `12:30 – 14:30`,
+            title: `西面午餐：松亭三代湯飯（송정3대국밥）`,
+            stopId: `seomyeon`,
+            desc: `24 小時老字號湯飯（豬肉湯飯 ₩9,500、白切肉定食 ₩12,000）。`,
+            transit: `公車回南浦轉地鐵 1 號線至西面站 1 號出口步行約 3 分；餐後搭 2 號線往 Centum City。`,
+            rainNote: ``
+          },
+          {
+            time: `15:00 – 18:00`,
+            title: `新世界 Spa Land 汗蒸幕（Big 3 A 組）`,
+            stopId: `centum`,
+            desc: `使用 Big 3 A 組資格免費入場（原價 ₩26,000），每次最長停留 4 小時；冬季 08:00–23:00（22:00 最後入場）。`,
+            transit: `地鐵 2 號線 Centum City 站直結。`,
+            rainNote: `絕佳室內暖身行程，雨天可提前入場並延長休息時間。`
+          },
+          {
+            time: `18:30 – 21:00`,
+            title: `廣安里無人機秀（19:00）＋水邊最高豬肉湯飯`,
+            stopId: `gwangalli`,
+            desc: `冬季週六 19:00、21:00 各有一場無人機秀（受天候影響，出發前再確認官方公告）。晚餐吃 24 小時水邊最高廣安店（招牌松阪豬湯飯 ₩13,000、一般 ₩11,000，尖峰須抽號碼牌）。`,
+            transit: `Centum City 2 號線 → 廣安站步行約 10 分至海灘；水邊最高離海灘約 2 分。吃完 2 號線 → 西面轉 1 號線回札嘎其，睡前確認退房方式（櫃檯 09:00 才開始）。`,
+            rainNote: `若週六晚間下雨或強風，無人機秀可能取消，建議出發前查詢公告並直接用餐回南浦。`
+          }
+        ]
+      },
+      {
+        day: `5`,
+        dateLabel: `1/31（日）`,
+        title: `Day 5 · 退房出發・金海機場回高雄`,
+        routeStops: [`nampo`, `seomyeon`, `sasang`, `airport`],
+        badge: `返程日`,
+        items: [
+          {
+            time: `08:00 – 08:45`,
+            title: `簡單早餐・辦理退房出發`,
+            stopId: `nampo`,
+            desc: `於便利商店或抵達機場後簡單吃早餐；因飯店櫃檯 09:00 才開始服務，務必於 1/30 睡前確認自助／早班退房流程，約 08:45 準時出發。`,
+            transit: `札嘎其 1 號線 → 西面轉 2 號線 → 沙上轉機場輕軌 → 金海機場，約 55–65 分、每人 ₩1,800。`,
+            rainNote: `若逢下雨或行李超重，直接叫計程車前往機場（約 ₩20,000–25,000）確保 10:00 前抵達。`
+          },
+          {
+            time: `10:00 – 14:00`,
+            title: `10:00 前抵機場 → 12:00 BX585 起飛 → 14:00 抵高雄`,
+            stopId: `airport`,
+            desc: `預留充裕報到、退稅與免稅購物時間，搭乘釜山航空 BX585 班機返抵高雄小港。`,
+            transit: `金海國際機場國際線航廈。`,
+            rainNote: ``
+          }
+        ]
+      }
+    ];
+
+    const BUDGET_ROWS = [
+      {
+        item: `Big 3 實體卡（兼 Cashbee 交通卡，每人 ₩45,000）`,
+        perPerson: 45000,
+        total3: 135000,
+        note: `已於 2026/12/29 訂完，含 Spa Land + 松島水晶纜車 + 海岸列車`
+      },
+      {
+        item: `天空膠囊列車（尾浦 → 青沙浦，3 人共用一台）`,
+        perPerson: Math.round(55000 / 3),
+        total3: 55000,
+        note: `已於 2026/12/29 官網訂妥 1/29 10:00–10:30`
+      },
+      {
+        item: `機場超商交通卡現金儲值（建議每人先存 ₩20,000）`,
+        perPerson: 20000,
+        total3: 60000,
+        note: `含機場來回市區 ₩3,600／人＋五日地鐵公車交通費`
+      },
+      {
+        item: `三人共用現金預算池（含餐飲、小吃與零用）`,
+        perPerson: 100000,
+        total3: 300000,
+        note: `大額消費刷卡選韓元結帳；計程車備案單程約 ₩20,000–25,000`
+      }
+    ];
+
+    const DINING_PLACES = [
+      {
+        id: `eggdrop`,
+        name: `EGG DROP 南浦洞店`,
+        kr: `에그드랍 남포동점`,
+        area: `nampo`,
+        areaLabel: `南浦・札嘎其`,
+        type: `breakfast`,
+        typeLabel: `早餐`,
+        day: `1/28`,
+        address: `南浦洞商圈（步行可達）`,
+        hours: `早間營業`,
+        warning: ``,
+        order: `厚蛋吐司＋咖啡（若想吃熱湯飯可改密陽血腸豬肉湯飯）`
+      },
+      {
+        id: `miryang`,
+        name: `密陽血腸豬肉湯飯 富平店`,
+        kr: `밀양순대돼지국밥 부평점`,
+        area: `nampo`,
+        areaLabel: `南浦・富平`,
+        type: `breakfast`,
+        typeLabel: `早餐 / 隨時熱食`,
+        day: `1/28 備選`,
+        address: `富平洞（南浦 NewCZ 步行約 5 分）`,
+        hours: `24 小時營業`,
+        warning: `24H 營業`,
+        order: `豬肉湯飯 / 血腸湯飯（1/28 早上想吃熱食的首選備案）`
+      },
+      {
+        id: `myeongseong`,
+        name: `明星一隻雞`,
+        kr: `명성닭한마리`,
+        area: `yeongdo`,
+        areaLabel: `影島`,
+        type: `meal`,
+        typeLabel: `午餐`,
+        day: `1/28`,
+        address: `부산 영도구 절영로 22`,
+        hours: `11:00–22:30（22:00 最後點餐）`,
+        warning: `每月第 1、3 週一公休`,
+        order: `一隻雞約 ₩28,000 起；3 人建議點中鍋＋最後加點煮粥`
+      },
+      {
+        id: `matchandeul`,
+        name: `味贊王鹽烤肉 富平店`,
+        kr: `맛찬들왕소금구이 부평점`,
+        area: `nampo`,
+        areaLabel: `南浦・富平`,
+        type: `meal`,
+        typeLabel: `晚餐`,
+        day: `1/28`,
+        address: `부산 중구 광복로 3`,
+        hours: `11:30–23:00（22:00 最後點餐）`,
+        warning: `平日 15:00–17:00 午休 · 建議 17:30 前到`,
+        order: `熟成豬五花 / 梅花肉（札嘎其站 3 號出口步行約 5 分）`
+      },
+      {
+        id: `milgot`,
+        name: `Mil Got（富平市場內）`,
+        kr: `밀곳`,
+        area: `nampo`,
+        areaLabel: `富平市場`,
+        type: `snack`,
+        typeLabel: `甜點小吃`,
+        day: `1/28`,
+        address: `부산 중구 부평1길 49`,
+        hours: `平日 10:00–21:00 · 週末至 22:00`,
+        warning: ``,
+        order: `招牌紅豆奶油艾草糕 ₩6,000（逛國際市場／富平夜市順路買）`
+      },
+      {
+        id: `gogigupneun`,
+        name: `烤肉的男子 南浦店`,
+        kr: `고기굽는남자 남포점`,
+        area: `nampo`,
+        areaLabel: `南浦・光復路`,
+        type: `meal`,
+        typeLabel: `晚餐`,
+        day: `1/29`,
+        address: `부산 중구 광복로6번길 3-1`,
+        hours: `16:00–00:30（23:40 最後點餐）`,
+        warning: `專人代烤`,
+        order: `厚切烤肉套餐（札嘎其站步行約 3 分）`
+      },
+      {
+        id: `seolleongtang`,
+        name: `南浦雪濃湯`,
+        kr: `남포설렁탕`,
+        area: `nampo`,
+        areaLabel: `南浦`,
+        type: `breakfast`,
+        typeLabel: `早餐`,
+        day: `1/30`,
+        address: `부산 중구 구덕로34번길 5`,
+        hours: `24 小時營業`,
+        warning: `24H 營業`,
+        order: `雪濃湯 ₩10,000、特級 ₩12,000、餃子 ₩3,000（南浦站步行約 3 分）`
+      },
+      {
+        id: `hotteok`,
+        name: `富平市場堅果黑糖餅＋咖啡`,
+        kr: `부평시장 씨앗호떡`,
+        area: `nampo`,
+        areaLabel: `富平市場`,
+        type: `snack`,
+        typeLabel: `早午餐點心`,
+        day: `1/30 備選`,
+        address: `富平市場周邊`,
+        hours: `日間市場時段`,
+        warning: ``,
+        order: `堅果黑糖餅＋咖啡（1/30 若想睡晚一點的彈性選擇）`
+      },
+      {
+        id: `songjeong3dae`,
+        name: `松亭三代湯飯`,
+        kr: `송정3대국밥`,
+        area: `seomyeon`,
+        areaLabel: `西面`,
+        type: `meal`,
+        typeLabel: `午餐`,
+        day: `1/30`,
+        address: `부산 부산진구 서면로68번길 33`,
+        hours: `24 小時營業`,
+        warning: `24H 營業`,
+        order: `豬肉湯飯 ₩9,500、白切肉定食 ₩12,000（西面站 1 號出口步行約 3 分）`
+      },
+      {
+        id: `subyeon`,
+        name: `水邊最高豬肉湯飯 廣安店`,
+        kr: `수변최고돼지국밥 광안점`,
+        area: `gwangalli`,
+        areaLabel: `廣安里`,
+        type: `meal`,
+        typeLabel: `晚餐`,
+        day: `1/30`,
+        address: `부산 수영구 광안로 63`,
+        hours: `24 小時營業`,
+        warning: `尖峰要抽號碼牌 · 24H`,
+        order: `招牌松阪豬湯飯 ₩13,000、一般湯飯 ₩11,000（廣安站步行約 9 分、離海灘約 2 分）`
+      }
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        title: `出發前整備（至 1/26）`,
+        items: [
+          { id: `chk-weather`, text: `1/20 晚間檢查釜山天氣預報與入境規定，評估是否調整雨天順序` },
+          { id: `chk-earrival`, text: `出發前 3 天內線上填寫韓國 e-Arrival Card` },
+          { id: `chk-cash`, text: `準備 3 人合計約 ₩300,000 韓元現金與海外高回饋信用卡（刷卡選韓元）` },
+          { id: `chk-vouchers`, text: `備妥護照、天空膠囊 1/29 10:00 憑證、Big 3 實體卡領取憑證` }
+        ]
+      },
+      {
+        title: `1/27 金海機場領卡與進城`,
+        items: [
+          { id: `chk-pickup`, text: `金海機場 WiFi Dosirak 櫃檯或 1 樓 4 號門旁自助機領 Big 3 實體卡 3 張` },
+          { id: `chk-qr`, text: `掃描每張 Big 3 卡背 QR Code 啟用通行證` },
+          { id: `chk-topup`, text: `機場便利商店各儲值約 ₩20,000 現金至 Big 3（Cashbee）交通卡` },
+          { id: `chk-checkin`, text: `輕軌 → 沙上轉 2 號線 → 西面轉 1 號線 → 札嘎其 10 號出口入住南浦 NewCZ` }
+        ]
+      },
+      {
+        title: `現場卡券兌換與退房確認`,
+        items: [
+          { id: `chk-songdo`, text: `1/28 下午先走龍宮雲橋再搭松島水晶纜車（Big 3 B 組）` },
+          { id: `chk-train`, text: `1/29 青沙浦櫃檯用 Big 3 換海岸列車免費乘車票（免預約、每站限一次）` },
+          { id: `chk-drone`, text: `1/30 出發前再確認廣安里 19:00 週六無人機秀官方天候公告` },
+          { id: `chk-checkout`, text: `1/30 睡前向南浦 NewCZ 確認隔日 08:45 早退房方式（櫃檯 09:00 才開始）` }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. Application State & Theme Tokens
+    // =========================================================================
+    let appState = {
+      selectedDay: `all`,
+      rainMode: false,
+      rate: 42,
+      checkedIds: []
+    };
+
+    let busanMap = null;
+    let mapLayerGroup = null;
+    let mapMarkerRefs = {};
+    let passChartInstance = null;
+
+    function getCssToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    // =========================================================================
+    // 3. Persistence via notebookAppApi (with safe fallback)
+    // =========================================================================
+    async function saveState(statusText) {
+      const statusEl = document.getElementById(`save-status`);
+      if (statusEl && statusText) {
+        statusEl.textContent = statusText;
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) statusEl.textContent = `已自動儲存至筆記空間`;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `儲存時發生暫時性錯誤`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. Day Timeline & Rain Mode Rendering
+    // =========================================================================
+    function selectDay(day) {
+      appState.selectedDay = String(day);
+      const btns = document.querySelectorAll(`.pill-btn[data-day]`);
+      btns.forEach(function (btn) {
+        const active = btn.dataset.day === appState.selectedDay;
+        btn.classList.toggle(`is-active`, active);
+        btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+      });
+      renderTimeline();
+      updateMapForDay();
+      saveState(`已切換至 ${day === 'all' ? '全部 5 日' : 'Day ' + day}`);
+    }
+
+    function toggleRainMode() {
+      appState.rainMode = !appState.rainMode;
+      applyRainModeUI();
+      renderTimeline();
+      saveState(appState.rainMode ? `已啟用雨天備案模擬` : `已切換回晴天標準路線`);
+    }
+
+    function applyRainModeUI() {
+      const btn = document.getElementById(`rain-toggle-btn`);
+      const label = document.getElementById(`rain-toggle-label`);
+      const banner = document.getElementById(`rain-banner`);
+      if (btn) {
+        btn.classList.toggle(`is-rain-active`, appState.rainMode);
+        btn.setAttribute(`aria-pressed`, appState.rainMode ? `true` : `false`);
+      }
+      if (label) {
+        label.textContent = appState.rainMode ? `雨天備案模擬：開啟` : `雨天備案模擬：關閉`;
+      }
+      if (banner) {
+        banner.classList.toggle(`is-visible`, appState.rainMode);
+      }
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById(`timeline-container`);
+      if (!container) return;
+
+      const filteredDays = appState.selectedDay === `all`
+        ? ITINERARY_DAYS
+        : ITINERARY_DAYS.filter(function (d) { return d.day === appState.selectedDay; });
+
+      let html = ``;
+      filteredDays.forEach(function (dayObj) {
+        html += `<article class="day-group">`;
+        html += `<div class="day-group-header">`;
+        html += `<h3 class="day-group-title">${dayObj.dateLabel} · ${dayObj.title}</h3>`;
+        html += `<span class="badge-emerald">${dayObj.badge}</span>`;
+        html += `</div>`;
+        html += `<ul class="timeline-list">`;
+
+        dayObj.items.forEach(function (item, idx) {
+          const isRainAffected = appState.rainMode && item.rainNote !== ``;
+          const itemClasses = isRainAffected ? `timeline-item is-rain-affected` : `timeline-item`;
+          const itemDomId = `tl-d${dayObj.day}-${idx}`;
+
+          html += `<li class="${itemClasses}" id="${itemDomId}">`;
+          html += `<div class="timeline-time">${item.time}</div>`;
+          html += `<div class="timeline-body">`;
+          html += `<div class="timeline-head">`;
+          html += `<h4 class="timeline-title">${item.title}</h4>`;
+          html += `<button type="button" class="locate-btn" onclick="focusMapStop('${item.stopId}', '${itemDomId}')">地圖定位</button>`;
+          html += `</div>`;
+          html += `<p class="timeline-meta">${item.desc}</p>`;
+          html += `<div class="timeline-transit"><strong>動線：</strong><span>${item.transit}</span></div>`;
+          if (isRainAffected) {
+            html += `<div class="badge-warning">${item.rainNote}</div>`;
+          }
+          html += `</div></li>`;
+        });
+
+        html += `</ul></article>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. Pattern 8 Schematic Busan Map (Leaflet without tile layers)
+    // =========================================================================
+    function initMap() {
+      const mapEl = document.getElementById(`busan-map`);
+      if (!mapEl || typeof L === `undefined`) return;
+
+      busanMap = L.map(`busan-map`, {
+        center: [35.135, 129.075],
+        zoom: 11,
+        minZoom: 10,
+        maxZoom: 14,
+        scrollWheelZoom: false
+      });
+
+      busanMap.attributionControl.setPrefix(false);
+      busanMap.attributionControl.addAttribution(`釜山景點真實經緯度幾何示意`);
+
+      mapLayerGroup = L.layerGroup().addTo(busanMap);
+      updateMapForDay();
+      setTimeout(function () {
+        if (busanMap) busanMap.invalidateSize();
+      }, 150);
+    }
+
+    function updateMapForDay() {
+      if (!busanMap || !mapLayerGroup) return;
+      mapLayerGroup.clearLayers();
+      mapMarkerRefs = {};
+
+      const primaryColor = getCssToken(`--data-1`, `#b84a24`);
+      const tertiaryColor = getCssToken(`--data-2`, `#1d6356`);
+      const brassColor = getCssToken(`--data-3`, `#b5893e`);
+      const haloFill = getCssToken(`--map-halo-fill`, `rgb(29 99 86 / 0.07)`);
+      const haloStroke = getCssToken(`--map-halo-stroke`, `rgb(29 99 86 / 0.25)`);
+
+      // Subtle district zone halos for geographical grounding without fake streets
+      const zones = [
+        { name: `南浦・影島・松島海岸圈`, lat: 35.087, lng: 129.026, r: 2800 },
+        { name: `西面都市樞紐`, lat: 35.158, lng: 129.059, r: 1900 },
+        { name: `廣安里・Centum 圈`, lat: 35.161, lng: 129.124, r: 2000 },
+        { name: `海雲台・青沙浦・松亭東岸線`, lat: 35.169, lng: 129.195, r: 3400 }
+      ];
+      zones.forEach(function (z) {
+        L.circle([z.lat, z.lng], {
+          radius: z.r,
+          color: haloStroke,
+          weight: 1,
+          dashArray: `4 4`,
+          fillColor: haloFill,
+          fillOpacity: 1,
+          interactive: false
+        }).addTo(mapLayerGroup);
+
+        L.marker([z.lat - 0.012, z.lng], {
+          interactive: false,
+          icon: L.divIcon({
+            className: `map-zone-label`,
+            html: z.name,
+            iconSize: [160, 20]
+          })
+        }).addTo(mapLayerGroup);
+      });
+
+      const activeDays = appState.selectedDay === `all`
+        ? ITINERARY_DAYS
+        : ITINERARY_DAYS.filter(function (d) { return d.day === appState.selectedDay; });
+
+      const activeStopSet = new Set();
+      const boundsCoords = [];
+
+      activeDays.forEach(function (dayObj) {
+        const coords = [];
+        dayObj.routeStops.forEach(function (stopKey) {
+          const st = TRIP_STOPS[stopKey];
+          if (st) {
+            coords.push([st.lat, st.lng]);
+            activeStopSet.add(stopKey);
+            boundsCoords.push([st.lat, st.lng]);
+          }
+        });
+        const lineColor = dayObj.day === `3` ? brassColor : (dayObj.day === `4` ? tertiaryColor : primaryColor);
+        L.polyline(coords, {
+          color: lineColor,
+          weight: appState.selectedDay === `all` ? 2.5 : 3.5,
+          opacity: 0.85,
+          dashArray: dayObj.day === `1` || dayObj.day === `5` ? `6 5` : null
+        }).addTo(mapLayerGroup);
+      });
+
+      let stopOrder = 1;
+      Object.keys(TRIP_STOPS).forEach(function (key) {
+        const st = TRIP_STOPS[key];
+        const isActive = activeStopSet.has(key);
+        if (!isActive && appState.selectedDay !== `all`) return;
+
+        const badgeClass = st.isHub ? `map-stop-badge is-hub` : `map-stop-badge`;
+        const marker = L.marker([st.lat, st.lng], {
+          icon: L.divIcon({
+            className: ``,
+            html: `<div class="${badgeClass}">${stopOrder}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+          })
+        }).bindPopup(
+          `<strong>${st.name}</strong><br><small>${st.zone}</small><p style="margin:6px 0 0;">${st.note}</p>`
+        ).addTo(mapLayerGroup);
+
+        marker.bindTooltip(`${stopOrder}. ${st.name}`, { direction: `top`, offset: [0, -10] });
+        mapMarkerRefs[key] = marker;
+        stopOrder += 1;
+      });
+
+      if (boundsCoords.length > 0) {
+        busanMap.fitBounds(boundsCoords, { padding: [40, 40], maxZoom: 13 });
+      }
+      busanMap.invalidateSize();
+    }
+
+    function focusMapStop(stopId, itemDomId) {
+      const items = document.querySelectorAll(`.timeline-item`);
+      items.forEach(function (el) { el.classList.remove(`is-highlighted`); });
+      const activeEl = document.getElementById(itemDomId);
+      if (activeEl) activeEl.classList.add(`is-highlighted`);
+
+      const stop = TRIP_STOPS[stopId];
+      if (!stop || !busanMap) return;
+      busanMap.flyTo([stop.lat, stop.lng], 13, { duration: 0.6 });
+      const marker = mapMarkerRefs[stopId];
+      if (marker) {
+        setTimeout(function () { marker.openPopup(); }, 300);
+      }
+    }
+
+    function resetMapView() {
+      updateMapForDay();
+    }
+
+    // =========================================================================
+    // 6. Big 3 Pass Chart (Chart.js) & Cost Table Converter
+    // =========================================================================
+    function initPassChart() {
+      const canvas = document.getElementById(`pass-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      if (passChartInstance) {
+        passChartInstance.destroy();
+      }
+
+      const data1 = getCssToken(`--data-1`, `#b84a24`);
+      const data2 = getCssToken(`--data-2`, `#1d6356`);
+      const data3 = getCssToken(`--data-3`, `#b5893e`);
+      const data4 = getCssToken(`--data-4`, `#8c3838`);
+      const textColor = getCssToken(`--on-surface`, `#261b15`);
+      const gridColor = getCssToken(`--outline-variant`, `#dfd0be`);
+
+      passChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [`Big 3 購卡實付`, `Big 3 涵蓋總值`, `另購天空膠囊（分攤／人）`],
+          datasets: [
+            {
+              label: `購卡實付 (₩45,000)`,
+              data: [45000, 0, 0],
+              backgroundColor: data1,
+              borderRadius: 4
+            },
+            {
+              label: `A 組：Spa Land (₩26,000)`,
+              data: [0, 26000, 0],
+              backgroundColor: data2,
+              borderRadius: 4
+            },
+            {
+              label: `B 組：松島水晶纜車 (₩24,000)`,
+              data: [0, 24000, 0],
+              backgroundColor: data3,
+              borderRadius: 4
+            },
+            {
+              label: `B 組：海岸列車全站 (₩16,000)`,
+              data: [0, 16000, 0],
+              backgroundColor: data4,
+              borderRadius: 4
+            },
+            {
+              label: `天空膠囊（₩55,000÷3人）`,
+              data: [0, 0, 18333],
+              backgroundColor: getCssToken(`--data-context`, `#a39384`),
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { color: textColor, font: { weight: `600`, size: 12 } }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              max: 75000,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                callback: function (val) { return `₩` + Number(val).toLocaleString(); }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  if (!ctx.raw) return null;
+                  return `${ctx.dataset.label}: ₩${Number(ctx.raw).toLocaleString()}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function syncRateFromSlider(val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed) || parsed <= 0) return;
+      appState.rate = parsed;
+      const inputEl = document.getElementById(`rate-input`);
+      if (inputEl) inputEl.value = parsed;
+      renderBudgetTable();
+      saveState(`匯率設定為 1 TWD ＝ ${parsed} KRW`);
+    }
+
+    function syncRateFromInput(val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed) || parsed < 10 || parsed > 100) return;
+      appState.rate = parsed;
+      const sliderEl = document.getElementById(`rate-slider`);
+      if (sliderEl) sliderEl.value = Math.min(50, Math.max(35, parsed));
+      renderBudgetTable();
+      saveState(`匯率設定為 1 TWD ＝ ${parsed} KRW`);
+    }
+
+    function renderBudgetTable() {
+      const tbody = document.getElementById(`budget-tbody`);
+      if (!tbody) return;
+      const rate = appState.rate || 42;
+
+      let totalPerPerson = 0;
+      let total3 = 0;
+      let html = ``;
+
+      BUDGET_ROWS.forEach(function (row) {
+        totalPerPerson += row.perPerson;
+        total3 += row.total3;
+        const twd3 = Math.round(row.total3 / rate);
+        html += `<tr>`;
+        html += `<td><strong>${row.item}</strong><br><small>${row.note}</small></td>`;
+        html += `<td class="num">₩${row.perPerson.toLocaleString()}</td>`;
+        html += `<td class="num">₩${row.total3.toLocaleString()}</td>`;
+        html += `<td class="num">NT$ ${twd3.toLocaleString()}</td>`;
+        html += `</tr>`;
+      });
+
+      const grandTwd = Math.round(total3 / rate);
+      html += `<tr class="total-row">`;
+      html += `<td>已規劃票券＋儲值＋共用現金池總計</td>`;
+      html += `<td class="num">₩${totalPerPerson.toLocaleString()}</td>`;
+      html += `<td class="num">₩${total3.toLocaleString()}</td>`;
+      html += `<td class="num">NT$ ${grandTwd.toLocaleString()}</td>`;
+      html += `</tr>`;
+
+      tbody.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. Dining Directory & Address Copy
+    // =========================================================================
+    function filterDining() {
+      const searchEl = document.getElementById(`dining-search`);
+      const areaEl = document.getElementById(`dining-area`);
+      const typeEl = document.getElementById(`dining-type`);
+      const grid = document.getElementById(`dining-grid`);
+      if (!grid) return;
+
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const area = areaEl ? areaEl.value : `all`;
+      const type = typeEl ? typeEl.value : `all`;
+
+      const results = DINING_PLACES.filter(function (p) {
+        const matchArea = area === `all` || p.area === area;
+        const matchType = type === `all` || p.type === type;
+        const haystack = `${p.name} ${p.kr} ${p.address} ${p.order} ${p.warning} ${p.hours}`.toLowerCase();
+        const matchQ = q === `` || haystack.includes(q);
+        return matchArea && matchType && matchQ;
+      });
+
+      if (results.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <p>找不到符合「${q || area}」的餐飲或甜點資料。</p>
+            <button type="button" class="btn-secondary" onclick="resetDiningFilters()">清除所有篩選條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = ``;
+      results.forEach(function (p) {
+        html += `<article class="dining-card">`;
+        html += `<div class="dining-card-top">`;
+        html += `<div class="dining-badges">`;
+        html += `<span class="badge-emerald">${p.day} · ${p.areaLabel}</span>`;
+        html += `<span class="badge-terracotta">${p.typeLabel}</span>`;
+        if (p.warning) {
+          html += `<span class="badge-warning">${p.warning}</span>`;
+        }
+        html += `</div>`;
+        html += `<h3 class="dining-title">${p.name}</h3>`;
+        html += `<div class="dining-kr">${p.kr}</div>`;
+        html += `<ul class="dining-info">`;
+        html += `<li><strong>地址：</strong><span>${p.address}</span></li>`;
+        html += `<li><strong>營業：</strong><span>${p.hours}</span></li>`;
+        html += `<li><strong>點餐：</strong><span>${p.order}</span></li>`;
+        html += `</ul>`;
+        html += `</div>`;
+        html += `<div class="dining-footer">`;
+        html += `<span class="kicker-meta">${p.typeLabel}</span>`;
+        html += `<button type="button" class="copy-btn" id="copy-btn-${p.id}" onclick="copyAddress('${p.id}', '${p.address}')">複製地址</button>`;
+        html += `</div>`;
+        html += `</article>`;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function resetDiningFilters() {
+      const searchEl = document.getElementById(`dining-search`);
+      const areaEl = document.getElementById(`dining-area`);
+      const typeEl = document.getElementById(`dining-type`);
+      if (searchEl) searchEl.value = ``;
+      if (areaEl) areaEl.value = `all`;
+      if (typeEl) typeEl.value = `all`;
+      filterDining();
+    }
+
+    function copyAddress(id, addr) {
+      const btn = document.getElementById(`copy-btn-${id}`);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(addr).then(function () {
+          if (btn) {
+            btn.classList.add(`is-copied`);
+            btn.textContent = `已複製地址`;
+            setTimeout(function () {
+              btn.classList.remove(`is-copied`);
+              btn.textContent = `複製地址`;
+            }, 1800);
+          }
+        }).catch(function () {
+          if (btn) btn.textContent = `請手動選取複製`;
+        });
+      } else if (btn) {
+        btn.textContent = addr;
+      }
+    }
+
+    // =========================================================================
+    // 8. Persistent Checklist, Reset & Text Export
+    // =========================================================================
+    function renderChecklist() {
+      const container = document.getElementById(`checklist-container`);
+      if (!container) return;
+
+      let totalCount = 0;
+      let doneCount = 0;
+      let html = ``;
+
+      CHECKLIST_GROUPS.forEach(function (group) {
+        html += `<article class="checklist-card">`;
+        html += `<h3>${group.title}</h3>`;
+        html += `<ul class="check-list">`;
+
+        group.items.forEach(function (item) {
+          totalCount += 1;
+          const isChecked = appState.checkedIds.includes(item.id);
+          if (isChecked) doneCount += 1;
+          const itemClass = isChecked ? `check-item is-done` : `check-item`;
+          const checkedAttr = isChecked ? `checked` : ``;
+          html += `<li class="${itemClass}">`;
+          html += `<label>`;
+          html += `<input type="checkbox" ${checkedAttr} onchange="toggleCheckItem('${item.id}', this.checked)">`;
+          html += `<span>${item.text}</span>`;
+          html += `</label></li>`;
+        });
+
+        html += `</ul></article>`;
+      });
+
+      container.innerHTML = html;
+
+      const textEl = document.getElementById(`check-progress-text`);
+      const fillEl = document.getElementById(`check-progress-fill`);
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+      if (textEl) textEl.textContent = `已完成 ${doneCount} / ${totalCount} 項任務（${pct}%）`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    function toggleCheckItem(id, checked) {
+      if (checked) {
+        if (!appState.checkedIds.includes(id)) {
+          appState.checkedIds.push(id);
+        }
+      } else {
+        appState.checkedIds = appState.checkedIds.filter(function (x) { return x !== id; });
+      }
+      renderChecklist();
+      saveState(`已更新檢核清單`);
+    }
+
+    function resetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.textContent = `再次點擊確認重設`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`is-armed`);
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> 重設勾選進度`;
+            if (window.lucide) lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> 重設勾選進度`;
+      if (window.lucide) lucide.createIcons();
+      appState.checkedIds = [];
+      renderChecklist();
+      saveState(`已重設所有檢核進度`);
+    }
+
+    function exportItineraryText() {
+      const lines = [
+        `釜山行程 v2（2027/1/27–1/31，3 人，南浦 NewCZ）`,
+        `==================================================`,
+        `交通原則：以地鐵、輕軌、公車為主；計程車只當下雨、太累或趕時間的備案。`,
+        `Big 3 實體卡：₩45,000／人（涵蓋 Spa Land ₩26,000 + 松島水晶纜車 ₩24,000 + 海岸列車 ₩16,000 = ₩66,000）。`,
+        `天空膠囊：1/29 10:00–10:30 尾浦→青沙浦（3 人一台 ₩55,000）。`,
+        ``
+      ];
+      ITINERARY_DAYS.forEach(function (d) {
+        lines.push(`【${d.dateLabel}】${d.title}`);
+        d.items.forEach(function (it) {
+          lines.push(`  - ${it.time} | ${it.title}`);
+          lines.push(`    動線：${it.transit}`);
+        });
+        lines.push(``);
+      });
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `busan-itinerary-2027.txt`
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. App Initialization
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedDay) appState.selectedDay = String(saved.selectedDay);
+            if (typeof saved.rainMode === `boolean`) appState.rainMode = saved.rainMode;
+            if (typeof saved.rate === `number` && saved.rate >= 10) appState.rate = saved.rate;
+            if (Array.isArray(saved.checkedIds)) appState.checkedIds = saved.checkedIds;
+          }
+        } catch (err) {
+          // Proceed with default state if load fails
+        }
+      }
+
+      // Restore UI controls
+      const dayBtns = document.querySelectorAll(`.pill-btn[data-day]`);
+      dayBtns.forEach(function (btn) {
+        const active = btn.dataset.day === appState.selectedDay;
+        btn.classList.toggle(`is-active`, active);
+        btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+      });
+
+      const sliderEl = document.getElementById(`rate-slider`);
+      const inputEl = document.getElementById(`rate-input`);
+      if (sliderEl) sliderEl.value = Math.min(50, Math.max(35, appState.rate));
+      if (inputEl) inputEl.value = appState.rate;
+
+      applyRainModeUI();
+      renderTimeline();
+      initMap();
+      initPassChart();
+      renderBudgetTable();
+      filterDining();
+      renderChecklist();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
